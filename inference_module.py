@@ -6,6 +6,17 @@ from PIL import Image
 import cv2
 import os
 
+def _maybe_download_checkpoint_from_gdrive(gdrive_id, dest="cnn_mnist_checkpoint.pth"):
+    if os.path.exists(dest):
+        return dest
+    try:
+        import gdown
+        url = f"https://drive.google.com/uc?id={gdrive_id}"
+        gdown.download(url, dest, quiet=False)
+        return dest
+    except Exception as e:
+        print("Could not download checkpoint automatically:", e)
+        return None
 
 # --- Define CNN model ---
 class CNNModel(nn.Module):
@@ -118,3 +129,4 @@ def overlay_cam(pil_img, cam):
     heatmap = cv2.applyColorMap(np.uint8(255 * cam), cv2.COLORMAP_JET)
     overlay = cv2.addWeighted(img, 0.5, heatmap, 0.5, 0)
     return Image.fromarray(overlay)
+
